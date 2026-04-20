@@ -61,7 +61,7 @@ _zsh_ai_accept_line() {
         
         # 显示动画
         while kill -0 $pid 2>/dev/null; do
-            BUFFER="$saved_buffer 思考中 ${dots[$((frame % ${#dots[@]} + 1))]}"
+            BUFFER="$saved_buffer   ${dots[$((frame % ${#dots[@]} + 1))]}"
             zle redisplay
             ((frame++))
             zle -R && sleep 0.1
@@ -81,7 +81,8 @@ _zsh_ai_accept_line() {
             BUFFER=""
             zle redisplay
             echo ""
-            echo -e "\e[36m${result#TXT:}\e[0m"
+            echo -e "\e[36m问:${query}\e[0m"
+            echo -e "\e[36m答:${result#TXT:}\e[0m"
             echo ""
             zle reset-prompt
         else
