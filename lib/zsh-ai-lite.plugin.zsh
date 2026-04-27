@@ -17,11 +17,12 @@ _zsh_ai_query() {
     local query="$1"
     local escaped_query=$(_zsh_ai_escape "$query")
     
-    # System Prompt
+    # System Prompt - 只返回命令
     local system="You are a terminal assistant. 
-    If user asks for a command/action, return: CMD:<command> (e.g. CMD:ls -la)
-    If user asks a question, return: TXT:<answer> (e.g. TXT:你好，我是助手)
-    Answer briefly in Chinese. No markdown. No backticks."
+    Return ONLY the shell command to execute. 
+    If user asks a question, wrap the answer in: echo 'answer'
+    If user wants an action, return the direct command.
+    Answer in Chinese. No markdown. No backticks. No explanations."
     
     local escaped_system=$(_zsh_ai_escape "$system")
     local payload="{\"model\":\"$ZSH_AI_MODEL\",\"messages\":[{\"role\":\"system\",\"content\":\"$escaped_system\"},{\"role\":\"user\",\"content\":\"$escaped_query\"}],\"temperature\":0.1}"
@@ -32,9 +33,9 @@ _zsh_ai_query() {
         -d "$payload" 2>/dev/null)
     
     if command -v jq &>/dev/null; then
-        echo "$response" | jq -r '.choices[0].message.content // "TXT:API 返回为空"' 2>/dev/null
+        echo "$response" | jq -r '.choices[0].message.content // "echo \"API 返回为空\""' 2>/dev/null
     else
-        echo "TXT:错误: 需要安装 jq"
+        echo "echo \"错误: 需要安装 jq\""
     fi
 }
 
@@ -67,30 +68,21 @@ _zsh_ai_accept_line() {
             zle -R && sleep 0.1
         done
         
-        # 获取响应
+        # 获取响应并直接设置为命令
         local result=$(cat "$tmpfile")
         rm -f "$tmpfile"
         
-        if [[ "$result" == CMD:* ]]; then
-            # 如果是命令：替换当前行
-            BUFFER="${result#CMD:}"
+        if [[ -n "$result" && "$result" != *"error"* && "$result" != *"Error"* ]]; then
+            # 将 AI 返回内容直接作为命令
+            BUFFER="$result"
             CURSOR=$#BUFFER
             zle redisplay
-        elif [[ "$result" == TXT:* ]]; then
-            # 如果是对话：清空当前行，然后在新行显示回复
-            BUFFER=""
-            zle redisplay
-            echo ""
-            echo -e "\e[36m问:${query}\e[0m"
-            echo -e "\e[36m答:${result#TXT:}\e[0m"
-            echo ""
-            zle reset-prompt
         else
             # 错误处理
             BUFFER=""
             zle redisplay
             echo ""
-            print -P "%F{red}❌ 无法获取结果或 API 错误%f"
+            print -P "%F{red}❌ 无法获取命令或 API 错误%f"
             if [[ -n "$result" ]]; then
                 print -P "%F{red}$result%f"
             fi
