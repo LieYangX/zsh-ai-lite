@@ -8,9 +8,11 @@ ZSH_AI_KEY="${ZSH_AI_KEY:-$OPENAI_API_KEY}"
 
 # 日志配置
 ZSH_AI_LOG_DIR="${ZSH_AI_LOG_DIR:-$HOME/.zsh-ai-lite/logs}"
+ZSH_AI_LOG_ENABLED="${ZSH_AI_LOG_ENABLED:-1}"  # 1=启用, 0=禁用
 mkdir -p "$ZSH_AI_LOG_DIR" 2>/dev/null
 
 _zsh_ai_log() {
+    [[ "$ZSH_AI_LOG_ENABLED" == "0" ]] && return
     local timestamp=$(date '+%Y-%m-%dT%H:%M:%S%z')
     local log_file="$ZSH_AI_LOG_DIR/$(date '+%Y-%m').log"
     echo "[$timestamp] $1" >> "$log_file"
@@ -171,4 +173,5 @@ ai() {
     echo "AI URL:   $ZSH_AI_URL"
     echo "AI Model: $ZSH_AI_MODEL"
     echo "API Key:  ${ZSH_AI_KEY:0:5}******"
+    echo "Log:      ${ZSH_AI_LOG_ENABLED:-1} (1=enabled, 0=disabled)"
 }

@@ -23,6 +23,10 @@ export ZSH_AI_URL="https://api.deepseek.com/chat/completions"
 export ZSH_AI_KEY="sk-********************"
 export ZSH_AI_MODEL="deepseek-chat"
 
+# 日志配置（可选）
+export ZSH_AI_LOG_ENABLED="1"  # 1=启用日志, 0=禁用日志
+export ZSH_AI_LOG_DIR="$HOME/.zsh-ai-lite/logs"  # 自定义日志目录（可选）
+
 # 加载插件
 source ~/.zsh-ai-lite/lib/zsh-ai-lite.plugin.zsh
 ```
@@ -57,6 +61,16 @@ source ~/.zshrc
 - **问答对话**：输入 `# 问题内容`，AI 会以对话形式回答
 
 - **查看配置**：运行 `ai` 命令查看当前配置
+
+## 环境变量
+
+| 变量名 | 说明 | 默认值 |
+|---|---|---|
+| `ZSH_AI_URL` | API 接口地址 | 阿里云 DashScope |
+| `ZSH_AI_KEY` | API 密钥 | 读取 `$OPENAI_API_KEY` |
+| `ZSH_AI_MODEL` | 模型名称 | `qwen-plus` |
+| `ZSH_AI_LOG_ENABLED` | 是否启用日志：`1`=启用，`0`=禁用 | `1`（启用） |
+| `ZSH_AI_LOG_DIR` | 日志文件存储目录 | `~/.zsh-ai-lite/logs` |
 
 ## 依赖
 
